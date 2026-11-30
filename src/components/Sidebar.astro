@@ -1,0 +1,129 @@
+---
+import { Image } from 'astro:assets'
+
+import avatar from '@/assets/avatar.jpeg'
+import { profile } from '@/data/profile'
+
+import Icon from './Icon.astro'
+import ThemeSwitcher from './ThemeSwitcher.astro'
+
+type Props = {
+  sections: ReadonlyArray<{ id: string; title: string }>
+}
+
+const { sections } = Astro.props
+const linkedin = profile.socials.find(({ network }) => network === 'LinkedIn')
+const iconButton =
+  'grid size-9 place-items-center rounded-lg border border-line bg-surface text-muted transition-colors hover:border-accent hover:text-accent'
+---
+
+<header class="flex flex-col gap-8 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:py-16 print:gap-3">
+  <div class="flex flex-col gap-5 print:gap-1">
+    <Image
+      src={avatar}
+      alt=""
+      width={96}
+      height={96}
+      densities={[1, 2]}
+      loading="eager"
+      class="size-20 rounded-2xl object-cover ring-1 ring-line print:hidden"
+    />
+    <div class="flex flex-col gap-1.5">
+      <h1 class="text-3xl font-semibold tracking-tight text-balance print:text-2xl">{profile.name}</h1>
+      <p class="text-lg text-ink/80">{profile.role}</p>
+      <p class="font-mono text-xs text-muted">{profile.status}</p>
+    </div>
+    <p class="max-w-prose text-sm leading-relaxed text-pretty text-muted print:text-xs">{profile.summary}</p>
+    <p class="hidden font-mono text-xs print:block">
+      {profile.email}{linkedin && ` · ${linkedin.url.replace('https://', '')}`}
+    </p>
+  </div>
+
+  <ul class="flex flex-wrap items-center gap-2 print:hidden" aria-label="Contact">
+    <li>
+      <button type="button" data-copy-email={profile.email} class={iconButton} title="Copier l’adresse e-mail">
+        <Icon name="mail" />
+        <span class="sr-only">Copier l’adresse e-mail</span>
+      </button>
+    </li>
+    {
+      profile.socials.map(({ network, url }) => (
+        <li>
+          <a href={url} target="_blank" rel="noopener noreferrer me" class={iconButton} title={network}>
+            <Icon name={network === 'GitHub' ? 'github' : 'linkedin'} />
+            <span class="sr-only">{network} (nouvel onglet)</span>
+          </a>
+        </li>
+      ))
+    }
+    <li class="ml-1">
+      <button
+        type="button"
+        data-open-palette
+        class="flex h-9 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-xs text-muted transition-colors hover:border-accent hover:text-ink"
+      >
+        <Icon name="search" class="size-3.5" />
+        Actions
+        <kbd class="font-mono text-[0.625rem] text-muted max-sm:hidden"><span data-modifier>Ctrl</span> K</kbd>
+      </button>
+    </li>
+  </ul>
+
+  <nav aria-label="Sections" class="hidden lg:block print:hidden">
+    <ul class="flex flex-col gap-1">
+      {
+        sections.map(({ id, title }) => (
+          <li>
+            <a
+              href={`#${id}`}
+              data-nav-link={id}
+              class="group flex items-center gap-3 py-1.5 text-sm text-muted transition-colors hover:text-ink aria-[current=true]:text-ink"
+            >
+              <span class="h-px w-6 bg-line transition-all group-hover:w-10 group-hover:bg-ink group-aria-[current=true]:w-10 group-aria-[current=true]:bg-accent" />
+              {title}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div class="mt-auto print:hidden">
+    <ThemeSwitcher />
+  </div>
+</header>
+
+<script>
+  import { copyEmail } from '@/scripts/clipboard'
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const email = button.dataset['copyEmail']
+      if (email) void copyEmail(email)
+    })
+  })
+
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')].map((link) => [link.dataset['navLink'], link])
+  )
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries
+        .filter((entry) => entry.isIntersecting)
+        .forEach((entry) => {
+          links.forEach((link, id) => link.setAttribute('aria-current', String(id === entry.target.id)))
+        })
+    },
+    { rootMargin: '-30% 0px -60% 0px' }
+  )
+  links.forEach((_, id) => {
+    const section = id ? document.getElementById(id) : null
+    if (section) observer.observe(section)
+  })
+
+  if (/Mac|iPhone|iPad/.test(navigator.userAgent)) {
+    document.querySelectorAll('[data-modifier]').forEach((element) => {
+      element.textContent = '⌘'
+    })
+  }
+</script>
