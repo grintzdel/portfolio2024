@@ -1,0 +1,13 @@
+---
+type Props = {
+  items: ReadonlyArray<string>
+  label: string
+  class?: string
+}
+
+const { items, label, class: className } = Astro.props
+---
+
+<ul class:list={['flex flex-wrap text-xs leading-5 text-muted', className]} aria-label={label}>
+  {items.map((item) => <li class="after:mx-2 after:content-['·'] last:after:content-none">{item}</li>)}
+</ul>

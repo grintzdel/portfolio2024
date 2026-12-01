@@ -1,0 +1,42 @@
+---
+import type { Project } from '@/data/types'
+
+import TagList from './TagList.astro'
+
+type Props = {
+  project: Project
+}
+
+const { name, context, description, highlights, stack, url, repository } = Astro.props.project
+const link = 'underline decoration-1 underline-offset-4 transition-colors hover:text-accent'
+---
+
+<li class="flex flex-col gap-3 border-b border-line py-8">
+  <div>
+    <p class="text-[0.6875rem] font-medium tracking-[0.08em] text-accent uppercase">{context}</p>
+    <h3 class="mt-2 font-serif text-[1.875rem] leading-[2.125rem] text-balance">{name}</h3>
+  </div>
+  <p class="text-[0.9375rem] leading-[1.5625rem] text-pretty text-muted">{description}</p>
+  <ul class="flex flex-col gap-1 text-sm leading-[1.375rem] text-muted marker:text-accent">
+    {highlights.map((highlight) => <li class="ml-5 list-['—_'] text-pretty">{highlight}</li>)}
+  </ul>
+  <div class="mt-auto flex flex-col gap-3 pt-1">
+    <TagList items={stack} label={`Technologies du projet ${name}`} />
+    {
+      (url || repository) && (
+        <div class="flex gap-5 text-[0.8125rem]">
+          {url && (
+            <a href={url} target="_blank" rel="noopener noreferrer" class:list={[link, 'decoration-accent']}>
+              Voir le site ↗<span class="sr-only"> de {name} (nouvel onglet)</span>
+            </a>
+          )}
+          {repository && (
+            <a href={repository} target="_blank" rel="noopener noreferrer" class:list={[link, 'decoration-line']}>
+              Code source ↗<span class="sr-only"> de {name} (nouvel onglet)</span>
+            </a>
+          )}
+        </div>
+      )
+    }
+  </div>
+</li>

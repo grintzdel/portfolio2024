@@ -1,0 +1,140 @@
+---
+import { Image } from 'astro:assets'
+
+import avatar from '@/assets/avatar.jpeg'
+import { profile } from '@/data/profile'
+
+import ThemeSwitcher from './ThemeSwitcher.astro'
+
+type Props = {
+  sections: ReadonlyArray<{ id: string; title: string }>
+}
+
+const { sections } = Astro.props
+const linkedin = profile.socials.find(({ network }) => network === 'LinkedIn')
+const textLink =
+  'cursor-pointer text-ink underline decoration-line decoration-1 underline-offset-4 transition-colors hover:decoration-accent'
+---
+
+<header class="flex flex-col gap-10 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:py-18 print:gap-3">
+  <div class="flex flex-col gap-6 print:gap-1">
+    <Image
+      src={avatar}
+      alt=""
+      width={96}
+      height={96}
+      densities={[1, 2]}
+      loading="eager"
+      class="size-18 rounded-full object-cover ring-1 ring-line print:hidden"
+    />
+    <div class="flex flex-col gap-2.5 print:gap-0.5">
+      <h1 class="font-serif text-[3.5rem] leading-[3.25rem] tracking-[-0.02em] text-balance print:text-3xl">
+        {profile.name}
+      </h1>
+      <p class="font-serif text-2xl text-accent italic print:text-base">{profile.role}</p>
+      <p class="mt-1 text-[0.6875rem] font-medium tracking-[0.08em] text-muted uppercase print:mt-0">
+        {profile.status}
+      </p>
+    </div>
+    <p class="max-w-prose text-[0.9375rem] leading-[1.5625rem] text-pretty text-muted print:text-xs">
+      {profile.summary}
+    </p>
+    <p class="hidden text-xs print:block">
+      {profile.email}{linkedin && ` · ${linkedin.url.replace('https://', '')}`}
+    </p>
+  </div>
+
+  <ul class="flex flex-wrap items-baseline gap-x-5 gap-y-2.5 text-sm print:hidden" aria-label="Contact">
+    <li>
+      <button type="button" data-copy-email={profile.email} class={textLink}>Copier l’e-mail</button>
+    </li>
+    {
+      profile.socials.map(({ network, url }) => (
+        <li>
+          <a href={url} target="_blank" rel="noopener noreferrer me" class={textLink}>
+            {network} <span aria-hidden="true">↗</span>
+            <span class="sr-only">(nouvel onglet)</span>
+          </a>
+        </li>
+      ))
+    }
+    <li>
+      <button
+        type="button"
+        data-open-palette
+        class="flex h-7 cursor-pointer items-center gap-2 rounded-full border border-line px-2.5 text-xs text-muted transition-colors hover:border-accent hover:text-ink"
+      >
+        Actions
+        <kbd class="font-sans text-[0.6875rem] text-muted max-sm:hidden"><span data-modifier>Ctrl</span> K</kbd>
+      </button>
+    </li>
+  </ul>
+
+  <nav aria-label="Sections" class="hidden lg:block print:hidden">
+    <ol class="flex flex-col">
+      {
+        sections.map(({ id, title }, index) => (
+          <li class="border-t border-line">
+            <a
+              href={`#${id}`}
+              data-nav-link={id}
+              class="group flex items-baseline gap-3.5 py-2.5 text-sm text-muted transition-colors hover:text-ink aria-[current=true]:text-ink"
+            >
+              <span class="font-serif text-lg italic group-aria-[current=true]:text-accent">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              {title}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+
+  <div class="mt-auto print:hidden">
+    <ThemeSwitcher />
+  </div>
+</header>
+
+<script>
+  import { copyEmail } from '@/scripts/clipboard'
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const email = button.dataset['copyEmail']
+      if (!email) return
+      void copyEmail(email).then((copied) => {
+        if (!copied) return
+        const label = button.textContent
+        button.textContent = 'Adresse copiée ✓'
+        setTimeout(() => {
+          button.textContent = label
+        }, 1500)
+      })
+    })
+  })
+
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')].map((link) => [link.dataset['navLink'], link])
+  )
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries
+        .filter((entry) => entry.isIntersecting)
+        .forEach((entry) => {
+          links.forEach((link, id) => link.setAttribute('aria-current', String(id === entry.target.id)))
+        })
+    },
+    { rootMargin: '-30% 0px -60% 0px' }
+  )
+  links.forEach((_, id) => {
+    const section = id ? document.getElementById(id) : null
+    if (section) observer.observe(section)
+  })
+
+  if (/Mac|iPhone|iPad/.test(navigator.userAgent)) {
+    document.querySelectorAll('[data-modifier]').forEach((element) => {
+      element.textContent = '⌘'
+    })
+  }
+</script>

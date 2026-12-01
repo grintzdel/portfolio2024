@@ -1,0 +1,85 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+}
+
+:root {
+  color-scheme: light;
+  --canvas: #f4f4f1;
+  --surface: #fafaf8;
+  --ink: #16181d;
+  --muted: #5f636b;
+  --line: #d9dbdf;
+  --accent: #2741b8;
+  --accent-soft: #e4e8f8;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #0f1115;
+  --surface: #16191e;
+  --ink: #e8eaee;
+  --muted: #9da2ab;
+  --line: #262a31;
+  --accent: #8ea2ff;
+  --accent-soft: #1c2340;
+}
+
+@layer base {
+  html {
+    @apply bg-canvas text-ink antialiased;
+    scroll-behavior: smooth;
+    scroll-padding-top: 3rem;
+  }
+
+  ::selection {
+    @apply bg-accent text-canvas;
+  }
+
+  :focus-visible {
+    @apply rounded-sm outline-2 outline-offset-2 outline-accent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0s !important;
+      animation-duration: 0s !important;
+    }
+  }
+}
+
+@media print {
+  :root,
+  [data-theme='dark'] {
+    color-scheme: light;
+    --canvas: white;
+    --surface: white;
+    --ink: black;
+    --muted: oklch(0.4 0 0);
+    --line: oklch(0.85 0 0);
+    --accent: black;
+    --accent-soft: white;
+  }
+
+  @page {
+    margin: 12mm 14mm;
+  }
+}

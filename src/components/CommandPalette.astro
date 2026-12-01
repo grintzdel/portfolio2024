@@ -1,0 +1,186 @@
+---
+import { profile } from '@/data/profile'
+
+import Icon, { type IconName } from './Icon.astro'
+
+type Props = {
+  sections: ReadonlyArray<{ id: string; title: string }>
+}
+
+type Command = {
+  id: string
+  group: string
+  label: string
+  keywords: ReadonlyArray<string>
+  icon: IconName
+  action: string
+  value: string
+}
+
+const { sections } = Astro.props
+
+const commands: ReadonlyArray<Command> = [
+  { id: 'print', group: 'Actions', label: 'Imprimer ou enregistrer en PDF', keywords: ['cv', 'pdf'], icon: 'printer', action: 'print', value: '' },
+  { id: 'copy-email', group: 'Actions', label: 'Copier l’adresse e-mail', keywords: ['contact', 'mail'], icon: 'copy', action: 'copy', value: profile.email },
+  { id: 'write-email', group: 'Actions', label: 'Écrire un e-mail', keywords: ['contact', 'mail'], icon: 'mail', action: 'open', value: `mailto:${profile.email}` },
+  ...profile.socials.map(({ network, url }) => ({
+    id: network.toLowerCase(),
+    group: 'Liens',
+    label: `Ouvrir ${network}`,
+    keywords: ['profil', 'réseau'],
+    icon: network === 'GitHub' ? ('github' as const) : ('linkedin' as const),
+    action: 'open',
+    value: url,
+  })),
+  ...sections.map(({ id, title }) => ({
+    id: `go-${id}`,
+    group: 'Navigation',
+    label: `Aller à ${title}`,
+    keywords: ['section'],
+    icon: 'section' as const,
+    action: 'scroll',
+    value: id,
+  })),
+  { id: 'theme-light', group: 'Thème', label: 'Thème clair', keywords: ['light', 'jour'], icon: 'sun', action: 'theme', value: 'light' },
+  { id: 'theme-dark', group: 'Thème', label: 'Thème sombre', keywords: ['dark', 'nuit'], icon: 'moon', action: 'theme', value: 'dark' },
+  { id: 'theme-system', group: 'Thème', label: 'Thème du système', keywords: ['auto'], icon: 'monitor', action: 'theme', value: 'system' },
+]
+---
+
+<dialog
+  id="command-palette"
+  aria-label="Palette de commandes"
+  class="m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] overflow-hidden rounded-md border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-[2px] print:hidden"
+>
+  <div class="flex items-center gap-3 border-b border-line px-4">
+    <Icon name="search" class="size-4 text-muted" />
+    <input
+      id="command-input"
+      type="text"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="command-list"
+      aria-autocomplete="list"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Rechercher une action…"
+      class="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-muted focus-visible:outline-none"
+    />
+    <kbd class="rounded-full border border-line px-2 text-[0.625rem] text-muted">Échap</kbd>
+  </div>
+  <ul id="command-list" role="listbox" aria-label="Actions" class="max-h-80 overflow-y-auto p-2">
+    {
+      commands.map(({ id, group, label, keywords, icon, action, value }) => (
+        <li
+          id={`command-${id}`}
+          role="option"
+          aria-selected="false"
+          data-command
+          data-label={label}
+          data-keywords={keywords.join(' ')}
+          data-action={action}
+          data-value={value}
+          class="flex cursor-pointer items-center gap-3 rounded px-3 py-2 text-sm text-muted aria-selected:bg-accent-soft aria-selected:text-ink"
+        >
+          <Icon name={icon} class="size-4 shrink-0" />
+          <span class="flex-1">{label}</span>
+          <span class="font-serif text-sm text-muted italic">{group}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <p id="command-empty" hidden class="px-4 pb-6 pt-4 text-center text-sm text-muted">Aucune action trouvée.</p>
+</dialog>
+
+<script>
+  import { filterCommands } from '@/lib/command-filter'
+  import { copyEmail } from '@/scripts/clipboard'
+  import { ThemePreference, setThemePreference } from '@/scripts/theme'
+
+  const dialog = document.getElementById('command-palette') as HTMLDialogElement
+  const input = document.getElementById('command-input') as HTMLInputElement
+  const empty = document.getElementById('command-empty') as HTMLElement
+  const items = [...dialog.querySelectorAll<HTMLLIElement>('[data-command]')].map((element) => ({
+    element,
+    label: element.dataset['label'] ?? '',
+    keywords: (element.dataset['keywords'] ?? '').split(' '),
+  }))
+
+  let visible = items
+  let active = 0
+
+  const highlight = (index: number) => {
+    active = (index + visible.length) % Math.max(visible.length, 1)
+    items.forEach(({ element }) => element.setAttribute('aria-selected', 'false'))
+    const current = visible[active]
+    if (!current) {
+      input.removeAttribute('aria-activedescendant')
+      return
+    }
+    current.element.setAttribute('aria-selected', 'true')
+    current.element.scrollIntoView({ block: 'nearest' })
+    input.setAttribute('aria-activedescendant', current.element.id)
+  }
+
+  const render = () => {
+    visible = filterCommands(items, input.value)
+    items.forEach(({ element }) => {
+      element.hidden = !visible.some((item) => item.element === element)
+    })
+    empty.hidden = visible.length > 0
+    highlight(0)
+  }
+
+  const open = () => {
+    input.value = ''
+    render()
+    dialog.showModal()
+  }
+
+  const run = (element: HTMLElement) => {
+    const { action, value = '' } = element.dataset
+    dialog.close()
+    if (action === 'print') window.print()
+    if (action === 'copy') void copyEmail(value)
+    if (action === 'open') window.open(value, value.startsWith('mailto:') ? '_self' : '_blank', 'noopener')
+    if (action === 'scroll') document.getElementById(value)?.scrollIntoView()
+    if (action === 'theme' && Object.values(ThemePreference).includes(value as ThemePreference)) {
+      setThemePreference(value as ThemePreference)
+    }
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault()
+      if (dialog.open) dialog.close()
+      else open()
+    }
+  })
+
+  document.querySelectorAll('[data-open-palette]').forEach((button) => button.addEventListener('click', open))
+
+  input.addEventListener('input', render)
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      highlight(active + (event.key === 'ArrowDown' ? 1 : -1))
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      const current = visible[active]
+      if (current) run(current.element)
+    }
+  })
+
+  items.forEach(({ element }) => {
+    element.addEventListener('click', () => run(element))
+    element.addEventListener('pointermove', () => {
+      const position = visible.findIndex((item) => item.element === element)
+      if (position !== -1 && position !== active) highlight(position)
+    })
+  })
+
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close()
+  })
+</script>

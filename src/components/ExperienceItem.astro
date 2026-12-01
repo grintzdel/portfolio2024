@@ -1,0 +1,80 @@
+---
+import type { Experience } from '@/data/types'
+import { formatDuration, formatPeriod } from '@/lib/period'
+
+import TagList from './TagList.astro'
+
+type Props = {
+  experience: Experience
+}
+
+const { company, url, position, contract, workplace, start, end, summary, missions, achievements, stack } =
+  Astro.props.experience
+const list = "flex flex-col gap-1.5 text-sm leading-[1.375rem] text-muted marker:text-accent print:gap-0 print:text-xs"
+const heading = 'mb-2 font-serif text-lg text-ink italic print:mb-0.5 print:text-sm'
+---
+
+<li
+  class="grid gap-x-8 gap-y-2 border-b border-line py-8 sm:grid-cols-[8.5rem_1fr] print:grid-cols-[7rem_1fr] print:break-inside-avoid print:border-0 print:py-2"
+>
+  <p class="pt-2 text-xs leading-5 text-muted tabular-nums print:pt-0.5">
+    <span class="block">{formatPeriod(start, end)}</span>
+    <span class="block font-serif text-[0.9375rem] italic print:text-xs">
+      {end ? formatDuration(start, end) : 'en poste'}
+    </span>
+  </p>
+  <div class="flex flex-col gap-3.5 print:gap-1">
+    <div>
+      <h3 class="font-serif text-[1.75rem] leading-[2.125rem] text-balance print:text-base print:leading-5">
+        {position}
+      </h3>
+      <p class="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-[0.8125rem] text-muted print:mt-0 print:text-xs">
+        {
+          url ? (
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-sm font-medium text-accent underline decoration-1 underline-offset-4 hover:decoration-2 print:text-xs print:no-underline"
+            >
+              {company}
+              <span aria-hidden="true" class="ml-0.5 print:hidden">↗</span>
+            </a>
+          ) : (
+            <span class="text-sm font-medium text-ink">{company}</span>
+          )
+        }
+        <span aria-hidden="true">·</span>
+        <span>{contract}</span>
+        <span aria-hidden="true">·</span>
+        <span>{workplace}</span>
+      </p>
+    </div>
+    <p class="text-[0.9375rem] leading-[1.5625rem] text-pretty text-muted print:text-xs">{summary}</p>
+    <details class="group/details" data-print-open>
+      <summary
+        class="inline-flex cursor-pointer list-none items-baseline gap-1.5 text-[0.6875rem] font-medium tracking-[0.08em] uppercase transition-colors hover:text-accent print:hidden [&::-webkit-details-marker]:hidden"
+      >
+        <span class="group-open/details:hidden">Missions et réalisations</span>
+        <span class="hidden group-open/details:inline">Masquer le détail</span>
+        <span aria-hidden="true" class="text-accent group-open/details:hidden">+</span>
+        <span aria-hidden="true" class="hidden text-accent group-open/details:inline">−</span>
+      </summary>
+      <div class="mt-4 grid gap-6 sm:grid-cols-2 print:mt-0 print:grid-cols-2 print:gap-2">
+        <div>
+          <h4 class={heading}>Missions</h4>
+          <ul class={list}>
+            {missions.map((mission) => <li class="ml-5 list-['—_'] text-pretty">{mission}</li>)}
+          </ul>
+        </div>
+        <div>
+          <h4 class={heading}>Réalisations</h4>
+          <ul class={list}>
+            {achievements.map((achievement) => <li class="ml-5 list-['—_'] text-pretty">{achievement}</li>)}
+          </ul>
+        </div>
+      </div>
+    </details>
+    <TagList items={stack} label={`Technologies utilisées chez ${company}`} />
+  </div>
+</li>

@@ -1,56 +1,151 @@
 ---
-import Layout from "@/layouts/Layout.astro";
+import CommandPalette from '@/components/CommandPalette.astro'
+import ExperienceItem from '@/components/ExperienceItem.astro'
+import ProjectCard from '@/components/ProjectCard.astro'
+import Section from '@/components/Section.astro'
+import Sidebar from '@/components/Sidebar.astro'
+import TagList from '@/components/TagList.astro'
+import { certificates, education } from '@/data/education'
+import { experiences } from '@/data/experiences'
+import { profile } from '@/data/profile'
+import { projects } from '@/data/projects'
+import { skillGroups } from '@/data/skills'
+import Layout from '@/layouts/Layout.astro'
+import { formatPeriod } from '@/lib/period'
 
-import About from "@/components/sections/About.astro";
-import Education from "@/components/sections/Education.astro";
-import Experience from "@/components/sections/Experience.astro";
-import Hero from "@/components/sections/Hero.astro";
-import Projects from "@/components/sections/Projects.astro";
-import Skills from "@/components/sections/Skills.astro";
-import KeyboardManager from "@/components/KeyboardManager.astro";
-import ThemeSwitch from "@/components/ThemeSwitch.astro";
+const sections = [
+  { id: 'experience', title: 'Expérience' },
+  { id: 'projets', title: 'Projets' },
+  { id: 'competences', title: 'Compétences' },
+  { id: 'formation', title: 'Formation' },
+] as const
 
-import { basics } from "@cv";
-const { name, label } = basics;
+const github = profile.socials.find(({ network }) => network === 'GitHub')
 ---
 
-<Layout title={`${name} - ${label}`}>
-  <main
-    id="main-content"
-    class="relative grid max-w-7xl gap-12 p-8 max-sm:py-16 md:grid-cols-6 md:p-16 xl:gap-24 print:max-w-none print:grid-cols-1 print:gap-6"
-    role="main"
-    aria-label="Contenu principal du portfolio"
+<Layout title={`${profile.name} — ${profile.role}`} description={profile.summary}>
+  <div
+    class="mx-auto grid max-w-6xl gap-16 px-6 py-12 sm:px-10 lg:grid-cols-[19rem_1fr] lg:gap-24 lg:py-0 print:block print:max-w-none print:p-0"
   >
-    <aside
-      class="space-y-6 md:col-span-2 print:col-span-1 print:grid print:grid-cols-2 print:gap-5 print:space-y-0"
-      aria-label="Informations personnelles et navigation"
-    >
-      <Hero />
-      <About />
-      <ThemeSwitch />
-    </aside>
-    <section
-      class="space-y-12 md:col-span-4 print:col-span-1 print:grid print:grid-cols-4 print:gap-2 print:space-y-0"
-      aria-label="Contenu du portfolio"
-    >
-      <Experience className="print:col-span-3" />
-      <Projects className="print:hidden" />
-      <Skills className="print:hidden" />
-      <Education className="order-first" />
-    </section>
-  </main>
+    <Sidebar sections={sections} />
 
-  <KeyboardManager />
+    <main id="contenu" class="flex flex-col gap-28 lg:py-18 print:mt-6 print:gap-6">
+      <Section id="experience" index="01" title="Expérience">
+        <ol class="flex flex-col">
+          {experiences.map((experience) => <ExperienceItem experience={experience} />)}
+        </ol>
+      </Section>
+
+      <Section id="projets" index="02" title="Projets" class="print:hidden">
+        <ul class="grid md:grid-cols-2 md:gap-x-10">
+          {projects.map((project) => <ProjectCard project={project} />)}
+        </ul>
+      </Section>
+
+      <Section id="competences" index="03" title="Compétences" class="print:break-inside-avoid">
+        <dl class="flex flex-col">
+          {
+            skillGroups.map(({ label, skills }) => (
+              <div class="grid items-baseline gap-1 border-b border-line py-4 sm:grid-cols-[8.5rem_1fr] sm:gap-8 print:grid-cols-[7rem_1fr] print:gap-2 print:border-0 print:py-0.5">
+                <dt class="font-serif text-xl italic print:text-sm">{label}</dt>
+                <dd>
+                  <TagList items={skills} label={label} class="text-[0.9375rem] leading-[1.5625rem] print:text-xs" />
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </Section>
+
+      <Section id="formation" index="04" title="Formation" class="print:break-inside-avoid">
+        <ol class="flex flex-col">
+          {
+            education.map(({ degree, school, location, url, description, start, end }) => (
+              <li class="grid gap-x-8 gap-y-1 border-b border-line py-6 sm:grid-cols-[8.5rem_1fr] print:grid-cols-[7rem_1fr] print:border-0 print:py-1">
+                <p class="pt-1.5 text-xs leading-5 text-muted tabular-nums print:pt-0.5">{formatPeriod(start, end)}</p>
+                <div>
+                  <h3 class="font-serif text-2xl print:text-sm">{degree}</h3>
+                  <p class="mt-1 flex flex-wrap gap-x-2 text-[0.8125rem] text-muted print:mt-0 print:text-xs">
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-ink underline decoration-line underline-offset-4 hover:decoration-accent"
+                    >
+                      {school}
+                    </a>
+                    <span aria-hidden="true">·</span>
+                    <span>{location}</span>
+                  </p>
+                  <p class="mt-2 text-[0.9375rem] leading-[1.5625rem] text-pretty text-muted print:mt-0 print:text-xs">{description}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+
+        <h3 class="mt-14 mb-2 font-serif text-[1.625rem] italic print:mt-4 print:mb-1 print:text-base">
+          Certifications
+        </h3>
+        <ul class="flex flex-col">
+          {
+            certificates.map(({ name, issuer, year, url }) => (
+              <li class="grid gap-x-8 border-b border-line py-4 sm:grid-cols-[8.5rem_1fr] print:grid-cols-[7rem_1fr] print:border-0 print:py-0.5">
+                <p class="pt-0.5 text-xs text-muted tabular-nums">{year}</p>
+                <p class="text-[0.9375rem] print:text-xs">
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-pretty hover:text-accent hover:underline hover:underline-offset-4"
+                  >
+                    {name}
+                  </a>
+                  <span class="block text-[0.8125rem] text-muted print:text-xs">{issuer}</span>
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </Section>
+
+      <footer class="flex flex-wrap items-baseline justify-between gap-4 text-[0.8125rem] text-muted print:hidden">
+        <p>
+          Conçu et développé par <span class="font-serif text-base text-ink italic">{profile.name}</span> avec Astro et
+          Tailwind CSS.
+        </p>
+        {
+          github && (
+            <a
+              href={`${github.url}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-ink underline decoration-line underline-offset-4 hover:decoration-accent"
+            >
+              GitHub ↗
+            </a>
+          )
+        }
+      </footer>
+    </main>
+  </div>
+
+  <CommandPalette sections={sections} />
 </Layout>
 
-<style>
-  @page {
-    size: auto;
-    margin: 0mm;
-  }
+<script>
+  const restore: HTMLDetailsElement[] = []
 
-  main {
-    margin: auto;
-    width: 100%;
-  }
-</style>
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll<HTMLDetailsElement>('details[data-print-open]:not([open])').forEach((details) => {
+      details.open = true
+      restore.push(details)
+    })
+  })
+
+  window.addEventListener('afterprint', () => {
+    restore.splice(0).forEach((details) => {
+      details.open = false
+    })
+  })
+</script>

@@ -1,0 +1,33 @@
+---
+const options = [
+  { value: 'system', label: 'Système', description: 'Thème du système' },
+  { value: 'light', label: 'Clair', description: 'Thème clair' },
+  { value: 'dark', label: 'Sombre', description: 'Thème sombre' },
+] as const
+---
+
+<div
+  role="group"
+  aria-label="Thème"
+  class="inline-flex gap-4 text-[0.6875rem] font-medium tracking-[0.08em] uppercase print:hidden"
+>
+  {
+    options.map(({ value, label, description }) => (
+      <button
+        type="button"
+        data-theme-option={value}
+        aria-pressed="false"
+        title={description}
+        class="cursor-pointer border-b border-transparent pb-0.5 text-muted transition-colors hover:text-ink aria-pressed:border-accent aria-pressed:text-ink"
+      >
+        {label}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  import { initTheme } from '@/scripts/theme'
+
+  initTheme()
+</script>
