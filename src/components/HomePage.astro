@@ -29,7 +29,6 @@ const sections = [
   { id: 'formation', title: t('section.education') },
 ] as const
 
-const github = profile.socials.find(({ network }) => network === 'GitHub')
 ---
 
 <Layout locale={locale} title={`${profile.name} — ${profile.role[locale]}`} description={profile.summary[locale]}>
@@ -117,25 +116,6 @@ const github = profile.socials.find(({ network }) => network === 'GitHub')
           }
         </ul>
       </Section>
-
-      <footer class="flex flex-wrap items-baseline justify-between gap-4 text-[0.8125rem] text-muted print:hidden">
-        <p>
-          {t('footer.madeBy')} <span class="font-serif text-base text-ink italic">{profile.name}</span>
-          {t('footer.with')}
-        </p>
-        {
-          github && (
-            <a
-              href={`${github.url}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-ink underline decoration-line underline-offset-4 hover:decoration-accent"
-            >
-              GitHub ↗
-            </a>
-          )
-        }
-      </footer>
     </main>
   </div>
 
