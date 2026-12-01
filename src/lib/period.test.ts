@@ -39,3 +39,21 @@ describe('formatDuration', () => {
     expect(formatDuration('2025-04', '2025-04')).toBe('1 mois')
   })
 })
+
+describe('in English', () => {
+  it('formats months with English abbreviations', () => {
+    expect(formatMonth('2025-09', 'en')).toBe('Sep 2025')
+  })
+
+  it('reads as ongoing with "present"', () => {
+    expect(formatPeriod('2025-09', undefined, 'en')).toBe('Sep 2025 – present')
+  })
+
+  it('pluralises years and abbreviates months', () => {
+    expect(formatDuration('2022-09', '2025-11', 'en')).toBe('3 yrs 2 mos')
+  })
+
+  it('uses the singular for one year and one month', () => {
+    expect(formatDuration('2024-01', '2025-02', 'en')).toBe('1 yr 1 mo')
+  })
+})

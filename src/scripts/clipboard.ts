@@ -7,10 +7,10 @@ export const announce = (message: string) => {
   })
 }
 
-export const copyEmail = async (email: string) => {
+export const copyEmail = async (email: string, confirmation: string) => {
   try {
     await navigator.clipboard.writeText(email)
-    announce('Adresse e-mail copiée')
+    announce(confirmation)
     return true
   } catch {
     window.location.href = `mailto:${email}`

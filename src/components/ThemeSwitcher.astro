@@ -1,14 +1,23 @@
 ---
+import type { Locale } from '@/i18n/locale'
+import { useTranslations } from '@/i18n/ui'
+
+type Props = {
+  locale: Locale
+}
+
+const t = useTranslations(Astro.props.locale)
+
 const options = [
-  { value: 'system', label: 'Système', description: 'Thème du système' },
-  { value: 'light', label: 'Clair', description: 'Thème clair' },
-  { value: 'dark', label: 'Sombre', description: 'Thème sombre' },
+  { value: 'system', label: t('theme.system'), description: t('theme.systemLong') },
+  { value: 'light', label: t('theme.light'), description: t('theme.lightLong') },
+  { value: 'dark', label: t('theme.dark'), description: t('theme.darkLong') },
 ] as const
 ---
 
 <div
   role="group"
-  aria-label="Thème"
+  aria-label={t('theme.label')}
   class="inline-flex gap-4 text-[0.6875rem] font-medium tracking-[0.08em] uppercase print:hidden"
 >
   {

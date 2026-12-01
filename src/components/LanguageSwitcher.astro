@@ -1,0 +1,33 @@
+---
+import { type Locale, locales, pathForLocale } from '@/i18n/locale'
+import { useTranslations } from '@/i18n/ui'
+
+type Props = {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const t = useTranslations(locale)
+const names: Record<Locale, string> = { fr: 'Français', en: 'English' }
+---
+
+<nav
+  aria-label={t('language.label')}
+  class="inline-flex gap-4 text-[0.6875rem] font-medium tracking-[0.08em] uppercase print:hidden"
+>
+  {
+    locales.map((option) => (
+      <a
+        href={pathForLocale(option)}
+        hreflang={option}
+        lang={option}
+        title={names[option]}
+        aria-current={option === locale ? 'page' : undefined}
+        class="border-b border-transparent pb-0.5 text-muted transition-colors hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink"
+      >
+        {option}
+        <span class="sr-only">{names[option]}</span>
+      </a>
+    ))
+  }
+</nav>
