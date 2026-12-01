@@ -1,16 +1,20 @@
 ---
 import type { Experience } from '@/data/types'
+import type { Locale } from '@/i18n/locale'
+import { useTranslations } from '@/i18n/ui'
 import { formatDuration, formatPeriod } from '@/lib/period'
 
 import TagList from './TagList.astro'
 
 type Props = {
   experience: Experience
+  locale: Locale
 }
 
-const { company, url, position, contract, workplace, start, end, summary, missions, achievements, stack } =
-  Astro.props.experience
-const list = "flex flex-col gap-1.5 text-sm leading-[1.375rem] text-muted marker:text-accent print:gap-0 print:text-xs"
+const { experience, locale } = Astro.props
+const { company, url, position, contract, workplace, start, end, summary, missions, achievements, stack } = experience
+const t = useTranslations(locale)
+const list = 'flex flex-col gap-1.5 text-sm leading-[1.375rem] text-muted marker:text-accent print:gap-0 print:text-xs'
 const heading = 'mb-2 font-serif text-lg text-ink italic print:mb-0.5 print:text-sm'
 ---
 
@@ -18,15 +22,15 @@ const heading = 'mb-2 font-serif text-lg text-ink italic print:mb-0.5 print:text
   class="grid gap-x-8 gap-y-2 border-b border-line py-8 sm:grid-cols-[8.5rem_1fr] print:grid-cols-[7rem_1fr] print:break-inside-avoid print:border-0 print:py-2"
 >
   <p class="pt-2 text-xs leading-5 text-muted tabular-nums print:pt-0.5">
-    <span class="block">{formatPeriod(start, end)}</span>
+    <span class="block">{formatPeriod(start, end, locale)}</span>
     <span class="block font-serif text-[0.9375rem] italic print:text-xs">
-      {end ? formatDuration(start, end) : 'en poste'}
+      {end ? formatDuration(start, end, locale) : t('experience.current')}
     </span>
   </p>
   <div class="flex flex-col gap-3.5 print:gap-1">
     <div>
       <h3 class="font-serif text-[1.75rem] leading-[2.125rem] text-balance print:text-base print:leading-5">
-        {position}
+        {position[locale]}
       </h3>
       <p class="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-[0.8125rem] text-muted print:mt-0 print:text-xs">
         {
@@ -45,36 +49,36 @@ const heading = 'mb-2 font-serif text-lg text-ink italic print:mb-0.5 print:text
           )
         }
         <span aria-hidden="true">·</span>
-        <span>{contract}</span>
+        <span>{contract[locale]}</span>
         <span aria-hidden="true">·</span>
-        <span>{workplace}</span>
+        <span>{workplace[locale]}</span>
       </p>
     </div>
-    <p class="text-[0.9375rem] leading-[1.5625rem] text-pretty text-muted print:text-xs">{summary}</p>
+    <p class="text-[0.9375rem] leading-[1.5625rem] text-pretty text-muted print:text-xs">{summary[locale]}</p>
     <details class="group/details" data-print-open>
       <summary
         class="inline-flex cursor-pointer list-none items-baseline gap-1.5 text-[0.6875rem] font-medium tracking-[0.08em] uppercase transition-colors hover:text-accent print:hidden [&::-webkit-details-marker]:hidden"
       >
-        <span class="group-open/details:hidden">Missions et réalisations</span>
-        <span class="hidden group-open/details:inline">Masquer le détail</span>
+        <span class="group-open/details:hidden">{t('experience.show')}</span>
+        <span class="hidden group-open/details:inline">{t('experience.hide')}</span>
         <span aria-hidden="true" class="text-accent group-open/details:hidden">+</span>
         <span aria-hidden="true" class="hidden text-accent group-open/details:inline">−</span>
       </summary>
       <div class="mt-4 grid gap-6 sm:grid-cols-2 print:mt-0 print:grid-cols-2 print:gap-2">
         <div>
-          <h4 class={heading}>Missions</h4>
+          <h4 class={heading}>{t('experience.missions')}</h4>
           <ul class={list}>
-            {missions.map((mission) => <li class="ml-5 list-['—_'] text-pretty">{mission}</li>)}
+            {missions.map((mission) => <li class="ml-5 list-['—_'] text-pretty">{mission[locale]}</li>)}
           </ul>
         </div>
         <div>
-          <h4 class={heading}>Réalisations</h4>
+          <h4 class={heading}>{t('experience.achievements')}</h4>
           <ul class={list}>
-            {achievements.map((achievement) => <li class="ml-5 list-['—_'] text-pretty">{achievement}</li>)}
+            {achievements.map((achievement) => <li class="ml-5 list-['—_'] text-pretty">{achievement[locale]}</li>)}
           </ul>
         </div>
       </div>
     </details>
-    <TagList items={stack} label={`Technologies utilisées chez ${company}`} />
+    <TagList items={stack} label={`${t('experience.stack')} ${company}`} />
   </div>
 </li>

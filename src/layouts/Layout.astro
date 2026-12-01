@@ -4,16 +4,22 @@ import '@fontsource/instrument-serif/400.css'
 import '@fontsource/instrument-serif/400-italic.css'
 import '@/styles/global.css'
 
+import { DEFAULT_LOCALE, type Locale, locales, pathForLocale } from '@/i18n/locale'
+import { useTranslations } from '@/i18n/ui'
+
 type Props = {
+  locale: Locale
   title: string
   description: string
 }
 
-const { title, description } = Astro.props
+const { locale, title, description } = Astro.props
+const t = useTranslations(locale)
+const alternate = (target: Locale) => new URL(pathForLocale(target), Astro.url).href
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -22,8 +28,11 @@ const { title, description } = Astro.props
     <meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={alternate(locale)} />
+    {locales.map((target) => <link rel="alternate" hreflang={target} href={alternate(target)} />)}
+    <link rel="alternate" hreflang="x-default" href={alternate(DEFAULT_LOCALE)} />
     <meta property="og:type" content="profile" />
-    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale" content={t('meta.ogLocale')} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta name="twitter:card" content="summary" />
@@ -39,7 +48,7 @@ const { title, description } = Astro.props
       href="#contenu"
       class="sr-only z-50 rounded-md bg-ink px-4 py-2 text-sm text-canvas focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
     >
-      Aller au contenu
+      {t('skip.content')}
     </a>
     <slot />
     <p id="live-region" class="sr-only" role="status" aria-live="polite"></p>

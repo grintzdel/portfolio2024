@@ -3,21 +3,28 @@ import { Image } from 'astro:assets'
 
 import avatar from '@/assets/avatar.jpeg'
 import { profile } from '@/data/profile'
+import type { Locale } from '@/i18n/locale'
+import { useTranslations } from '@/i18n/ui'
 
+import LanguageSwitcher from './LanguageSwitcher.astro'
 import ThemeSwitcher from './ThemeSwitcher.astro'
 
 type Props = {
+  locale: Locale
   sections: ReadonlyArray<{ id: string; title: string }>
 }
 
-const { sections } = Astro.props
+const { locale, sections } = Astro.props
+const t = useTranslations(locale)
 const linkedin = profile.socials.find(({ network }) => network === 'LinkedIn')
 const textLink =
   'cursor-pointer text-ink underline decoration-line decoration-1 underline-offset-4 transition-colors hover:decoration-accent'
 ---
 
-<header class="flex flex-col gap-10 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:py-18 print:gap-3">
-  <div class="flex flex-col gap-6 print:gap-1">
+<header
+  class="flex flex-col gap-10 lg:sticky lg:top-0 lg:h-dvh lg:gap-7 lg:overflow-y-auto lg:py-8 xl:-ml-16 print:gap-3"
+>
+  <div class="flex flex-col gap-6 lg:gap-5 print:gap-1">
     <Image
       src={avatar}
       alt=""
@@ -25,35 +32,45 @@ const textLink =
       height={96}
       densities={[1, 2]}
       loading="eager"
-      class="size-18 rounded-full object-cover ring-1 ring-line print:hidden"
+      class="size-18 rounded-full object-cover ring-1 ring-line lg:size-14 lg:[@media(max-height:799px)]:hidden print:hidden"
     />
     <div class="flex flex-col gap-2.5 print:gap-0.5">
       <h1 class="font-serif text-[3.5rem] leading-[3.25rem] tracking-[-0.02em] text-balance print:text-3xl">
         {profile.name}
       </h1>
-      <p class="font-serif text-2xl text-accent italic print:text-base">{profile.role}</p>
+      <p class="font-serif text-2xl text-accent italic print:text-base">{profile.role[locale]}</p>
       <p class="mt-1 text-[0.6875rem] font-medium tracking-[0.08em] text-muted uppercase print:mt-0">
-        {profile.status}
+        {profile.status[locale]}
       </p>
     </div>
-    <p class="max-w-prose text-[0.9375rem] leading-[1.5625rem] text-pretty text-muted print:text-xs">
-      {profile.summary}
+    <p
+      class="max-w-prose text-[0.9375rem] leading-[1.5625rem] text-pretty text-muted lg:text-sm lg:leading-[1.375rem] print:text-xs"
+    >
+      {profile.summary[locale]}
     </p>
     <p class="hidden text-xs print:block">
       {profile.email}{linkedin && ` · ${linkedin.url.replace('https://', '')}`}
     </p>
   </div>
 
-  <ul class="flex flex-wrap items-baseline gap-x-5 gap-y-2.5 text-sm print:hidden" aria-label="Contact">
+  <ul class="flex flex-wrap items-baseline gap-x-5 gap-y-2.5 text-sm print:hidden" aria-label={t('contact.label')}>
     <li>
-      <button type="button" data-copy-email={profile.email} class={textLink}>Copier l’e-mail</button>
+      <button
+        type="button"
+        data-copy-email={profile.email}
+        data-copied-label={t('contact.copied')}
+        data-announce={t('contact.announceCopied')}
+        class={textLink}
+      >
+        {t('contact.copyEmail')}
+      </button>
     </li>
     {
       profile.socials.map(({ network, url }) => (
         <li>
           <a href={url} target="_blank" rel="noopener noreferrer me" class={textLink}>
             {network} <span aria-hidden="true">↗</span>
-            <span class="sr-only">(nouvel onglet)</span>
+            <span class="sr-only">{t('link.newTab')}</span>
           </a>
         </li>
       ))
@@ -64,13 +81,13 @@ const textLink =
         data-open-palette
         class="flex h-7 cursor-pointer items-center gap-2 rounded-full border border-line px-2.5 text-xs text-muted transition-colors hover:border-accent hover:text-ink"
       >
-        Actions
+        {t('actions.button')}
         <kbd class="font-sans text-[0.6875rem] text-muted max-sm:hidden"><span data-modifier>Ctrl</span> K</kbd>
       </button>
     </li>
   </ul>
 
-  <nav aria-label="Sections" class="hidden lg:block print:hidden">
+  <nav aria-label={t('nav.sections')} class="hidden lg:block print:hidden">
     <ol class="flex flex-col">
       {
         sections.map(({ id, title }, index) => (
@@ -78,7 +95,7 @@ const textLink =
             <a
               href={`#${id}`}
               data-nav-link={id}
-              class="group flex items-baseline gap-3.5 py-2.5 text-sm text-muted transition-colors hover:text-ink aria-[current=true]:text-ink"
+              class="group flex items-baseline gap-3.5 py-2.5 text-sm text-muted transition-colors hover:text-ink aria-[current=true]:text-ink lg:py-1.5"
             >
               <span class="font-serif text-lg italic group-aria-[current=true]:text-accent">
                 {String(index + 1).padStart(2, '0')}
@@ -91,8 +108,9 @@ const textLink =
     </ol>
   </nav>
 
-  <div class="mt-auto print:hidden">
-    <ThemeSwitcher />
+  <div class="mt-auto flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 print:hidden">
+    <ThemeSwitcher locale={locale} />
+    <LanguageSwitcher locale={locale} />
   </div>
 </header>
 
@@ -101,12 +119,12 @@ const textLink =
 
   document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((button) => {
     button.addEventListener('click', () => {
-      const email = button.dataset['copyEmail']
+      const { copyEmail: email, copiedLabel = '', announce = '' } = button.dataset
       if (!email) return
-      void copyEmail(email).then((copied) => {
+      void copyEmail(email, announce).then((copied) => {
         if (!copied) return
         const label = button.textContent
-        button.textContent = 'Adresse copiée ✓'
+        button.textContent = copiedLabel
         setTimeout(() => {
           button.textContent = label
         }, 1500)

@@ -1,9 +1,12 @@
 ---
 import { profile } from '@/data/profile'
+import { type Locale, Locale as Locales, pathForLocale } from '@/i18n/locale'
+import { useTranslations } from '@/i18n/ui'
 
 import Icon, { type IconName } from './Icon.astro'
 
 type Props = {
+  locale: Locale
   sections: ReadonlyArray<{ id: string; title: string }>
 }
 
@@ -17,39 +20,43 @@ type Command = {
   value: string
 }
 
-const { sections } = Astro.props
+const { locale, sections } = Astro.props
+const t = useTranslations(locale)
+const otherLocale = locale === Locales.FR ? Locales.EN : Locales.FR
 
 const commands: ReadonlyArray<Command> = [
-  { id: 'print', group: 'Actions', label: 'Imprimer ou enregistrer en PDF', keywords: ['cv', 'pdf'], icon: 'printer', action: 'print', value: '' },
-  { id: 'copy-email', group: 'Actions', label: 'Copier l’adresse e-mail', keywords: ['contact', 'mail'], icon: 'copy', action: 'copy', value: profile.email },
-  { id: 'write-email', group: 'Actions', label: 'Écrire un e-mail', keywords: ['contact', 'mail'], icon: 'mail', action: 'open', value: `mailto:${profile.email}` },
+  { id: 'print', group: t('palette.groupActions'), label: t('palette.print'), keywords: ['cv', 'pdf', 'print', 'imprimer'], icon: 'printer', action: 'print', value: '' },
+  { id: 'copy-email', group: t('palette.groupActions'), label: t('palette.copyEmail'), keywords: ['contact', 'mail', 'email'], icon: 'copy', action: 'copy', value: profile.email },
+  { id: 'write-email', group: t('palette.groupActions'), label: t('palette.writeEmail'), keywords: ['contact', 'mail', 'email'], icon: 'mail', action: 'open', value: `mailto:${profile.email}` },
   ...profile.socials.map(({ network, url }) => ({
     id: network.toLowerCase(),
-    group: 'Liens',
-    label: `Ouvrir ${network}`,
-    keywords: ['profil', 'réseau'],
+    group: t('palette.groupLinks'),
+    label: `${t('palette.open')} ${network}`,
+    keywords: ['profil', 'profile', 'réseau', 'social'],
     icon: network === 'GitHub' ? ('github' as const) : ('linkedin' as const),
     action: 'open',
     value: url,
   })),
   ...sections.map(({ id, title }) => ({
     id: `go-${id}`,
-    group: 'Navigation',
-    label: `Aller à ${title}`,
+    group: t('palette.groupNavigation'),
+    label: `${t('palette.goTo')} ${title}`,
     keywords: ['section'],
     icon: 'section' as const,
     action: 'scroll',
     value: id,
   })),
-  { id: 'theme-light', group: 'Thème', label: 'Thème clair', keywords: ['light', 'jour'], icon: 'sun', action: 'theme', value: 'light' },
-  { id: 'theme-dark', group: 'Thème', label: 'Thème sombre', keywords: ['dark', 'nuit'], icon: 'moon', action: 'theme', value: 'dark' },
-  { id: 'theme-system', group: 'Thème', label: 'Thème du système', keywords: ['auto'], icon: 'monitor', action: 'theme', value: 'system' },
+  { id: 'theme-light', group: t('palette.groupTheme'), label: t('theme.lightLong'), keywords: ['light', 'jour', 'clair'], icon: 'sun', action: 'theme', value: 'light' },
+  { id: 'theme-dark', group: t('palette.groupTheme'), label: t('theme.darkLong'), keywords: ['dark', 'nuit', 'sombre'], icon: 'moon', action: 'theme', value: 'dark' },
+  { id: 'theme-system', group: t('palette.groupTheme'), label: t('theme.systemLong'), keywords: ['auto', 'system', 'système'], icon: 'monitor', action: 'theme', value: 'system' },
+  { id: 'language', group: t('palette.groupLanguage'), label: t('palette.switchLanguage'), keywords: ['language', 'langue', 'english', 'français', 'anglais'], icon: 'globe', action: 'navigate', value: pathForLocale(otherLocale) },
 ]
 ---
 
 <dialog
   id="command-palette"
-  aria-label="Palette de commandes"
+  data-announce={t('contact.announceCopied')}
+  aria-label={t('palette.label')}
   class="m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] overflow-hidden rounded-md border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-[2px] print:hidden"
 >
   <div class="flex items-center gap-3 border-b border-line px-4">
@@ -63,12 +70,12 @@ const commands: ReadonlyArray<Command> = [
       aria-autocomplete="list"
       autocomplete="off"
       spellcheck="false"
-      placeholder="Rechercher une action…"
+      placeholder={t('palette.search')}
       class="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-muted focus-visible:outline-none"
     />
-    <kbd class="rounded-full border border-line px-2 text-[0.625rem] text-muted">Échap</kbd>
+    <kbd class="rounded-full border border-line px-2 text-[0.625rem] text-muted">{t('palette.escape')}</kbd>
   </div>
-  <ul id="command-list" role="listbox" aria-label="Actions" class="max-h-80 overflow-y-auto p-2">
+  <ul id="command-list" role="listbox" aria-label={t('palette.list')} class="max-h-80 overflow-y-auto p-2">
     {
       commands.map(({ id, group, label, keywords, icon, action, value }) => (
         <li
@@ -89,7 +96,7 @@ const commands: ReadonlyArray<Command> = [
       ))
     }
   </ul>
-  <p id="command-empty" hidden class="px-4 pb-6 pt-4 text-center text-sm text-muted">Aucune action trouvée.</p>
+  <p id="command-empty" hidden class="px-4 pb-6 pt-4 text-center text-sm text-muted">{t('palette.empty')}</p>
 </dialog>
 
 <script>
@@ -141,8 +148,9 @@ const commands: ReadonlyArray<Command> = [
     const { action, value = '' } = element.dataset
     dialog.close()
     if (action === 'print') window.print()
-    if (action === 'copy') void copyEmail(value)
+    if (action === 'copy') void copyEmail(value, dialog.dataset['announce'] ?? '')
     if (action === 'open') window.open(value, value.startsWith('mailto:') ? '_self' : '_blank', 'noopener')
+    if (action === 'navigate') window.location.assign(value)
     if (action === 'scroll') document.getElementById(value)?.scrollIntoView()
     if (action === 'theme' && Object.values(ThemePreference).includes(value as ThemePreference)) {
       setThemePreference(value as ThemePreference)
