@@ -3,8 +3,8 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme {
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', monospace;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
 
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
@@ -17,24 +17,24 @@
 
 :root {
   color-scheme: light;
-  --canvas: oklch(0.985 0.004 75);
-  --surface: oklch(1 0 0);
-  --ink: oklch(0.22 0.012 60);
-  --muted: oklch(0.5 0.012 60);
-  --line: oklch(0.9 0.006 75);
-  --accent: oklch(0.56 0.18 42);
-  --accent-soft: oklch(0.95 0.035 55);
+  --canvas: #f4f4f1;
+  --surface: #fafaf8;
+  --ink: #16181d;
+  --muted: #5f636b;
+  --line: #d9dbdf;
+  --accent: #2741b8;
+  --accent-soft: #e4e8f8;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --canvas: oklch(0.165 0.006 60);
-  --surface: oklch(0.205 0.007 60);
-  --ink: oklch(0.95 0.005 75);
-  --muted: oklch(0.7 0.012 70);
-  --line: oklch(0.29 0.008 60);
-  --accent: oklch(0.74 0.16 52);
-  --accent-soft: oklch(0.27 0.05 50);
+  --canvas: #0f1115;
+  --surface: #16191e;
+  --ink: #e8eaee;
+  --muted: #9da2ab;
+  --line: #262a31;
+  --accent: #8ea2ff;
+  --accent-soft: #1c2340;
 }
 
 @layer base {

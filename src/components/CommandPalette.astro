@@ -50,7 +50,7 @@ const commands: ReadonlyArray<Command> = [
 <dialog
   id="command-palette"
   aria-label="Palette de commandes"
-  class="m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-[2px] print:hidden"
+  class="m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] overflow-hidden rounded-md border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-[2px] print:hidden"
 >
   <div class="flex items-center gap-3 border-b border-line px-4">
     <Icon name="search" class="size-4 text-muted" />
@@ -66,7 +66,7 @@ const commands: ReadonlyArray<Command> = [
       placeholder="Rechercher une action…"
       class="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-muted focus-visible:outline-none"
     />
-    <kbd class="rounded border border-line px-1.5 font-mono text-[0.625rem] text-muted">Échap</kbd>
+    <kbd class="rounded-full border border-line px-2 text-[0.625rem] text-muted">Échap</kbd>
   </div>
   <ul id="command-list" role="listbox" aria-label="Actions" class="max-h-80 overflow-y-auto p-2">
     {
@@ -80,11 +80,11 @@ const commands: ReadonlyArray<Command> = [
           data-keywords={keywords.join(' ')}
           data-action={action}
           data-value={value}
-          class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted aria-selected:bg-accent-soft aria-selected:text-ink"
+          class="flex cursor-pointer items-center gap-3 rounded px-3 py-2 text-sm text-muted aria-selected:bg-accent-soft aria-selected:text-ink"
         >
           <Icon name={icon} class="size-4 shrink-0" />
           <span class="flex-1">{label}</span>
-          <span class="font-mono text-[0.625rem] text-muted/70">{group}</span>
+          <span class="font-serif text-sm text-muted italic">{group}</span>
         </li>
       ))
     }
