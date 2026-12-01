@@ -49,8 +49,6 @@ const fr = {
   'palette.open': 'Ouvrir',
   'palette.goTo': 'Aller à',
   'palette.switchLanguage': 'Lire en anglais',
-  'footer.madeBy': 'Conçu et développé par',
-  'footer.with': 'avec Astro et Tailwind CSS.',
 }
 
 type Dictionary = Readonly<Record<keyof typeof fr, string>>
@@ -104,8 +102,6 @@ const en: Dictionary = {
   'palette.open': 'Open',
   'palette.goTo': 'Go to',
   'palette.switchLanguage': 'Lire en français',
-  'footer.madeBy': 'Designed and built by',
-  'footer.with': 'with Astro and Tailwind CSS.',
 }
 
 const dictionaries: Record<Locale, Dictionary> = { fr, en }
